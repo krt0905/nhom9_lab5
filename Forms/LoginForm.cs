@@ -25,25 +25,25 @@ public sealed class LoginForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(420, 260);
+        ClientSize = new Size(840, 520); // doubled from 420 x 260
         Font = new Font("Segoe UI", 9.75f);
 
         var table = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            Padding = new Padding(24),
+            Padding = new Padding(48),
             ColumnCount = 3,
             RowCount = 6,
         };
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80));
 
         var title = new Label
         {
             Text = "Sign in with your Gmail account",
             Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 13f, FontStyle.Bold),
+            Font = new Font("Segoe UI", 20f, FontStyle.Bold),
             TextAlign = ContentAlignment.MiddleLeft,
         };
         table.SetColumnSpan(title, 3);
@@ -74,7 +74,8 @@ public sealed class LoginForm : Form
 
         _loginButton.Text = "&Sign in";
         _loginButton.Dock = DockStyle.Fill;
-        _loginButton.Height = 34;
+        _loginButton.Height = 68;
+        _loginButton.Font = new Font("Segoe UI", 12f, FontStyle.Bold);
         _loginButton.Click += async (_, _) => await LoginAsync().ConfigureAwait(true);
         table.SetColumnSpan(_loginButton, 3);
         table.Controls.Add(_loginButton, 0, 4);
@@ -86,16 +87,16 @@ public sealed class LoginForm : Form
             ForeColor = Color.DimGray,
             TextAlign = ContentAlignment.TopLeft,
             AutoSize = false,
-            Height = 40,
+            Height = 80,
         };
         table.SetColumnSpan(hint, 3);
         table.Controls.Add(hint, 0, 5);
 
-        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
-        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
-        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 80));
+        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
+        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
+        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 60));
+        table.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
         table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         Controls.Add(table);
@@ -150,8 +151,25 @@ public sealed class LoginForm : Form
 
             _statusLabel.Text = string.Empty;
             Hide();
-            using var main = new MainForm(session);
-            main.ShowDialog(this);
+
+            // F-1 fix: LoginForm owns the session lifetime. The session is
+            // disposed exactly once when the main window closes - whether by
+            // Logout, the window X button, or an exception - so the IMAP
+            // connection and credentials never outlive the UI.
+            bool disposed = false;
+            try
+            {
+                using var main = new MainForm(session);
+                main.ShowDialog(this);
+            }
+            finally
+            {
+                if (!disposed)
+                {
+                    disposed = true;
+                    await session.DisposeAsync().ConfigureAwait(true);
+                }
+            }
 
             // The main window closed (logout or close): return to a fresh login.
             _passwordBox.Clear();
