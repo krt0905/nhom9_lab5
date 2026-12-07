@@ -1,0 +1,12 @@
+# Build outputs
+bin/
+obj/
+
+# Visual Studio / VS Code user-specific files
+.vs/
+.vscode/*.user
+*.user
+*.suo
+
+# Local package feed (recreated by get-mailkit-offline.ps1)
+local-packages/
