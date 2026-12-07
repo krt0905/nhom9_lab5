@@ -26,4 +26,17 @@ public static class EmailServerSettings
 
     /// <summary>Hard per-file attachment limit (50 MiB) to avoid loading huge files into memory.</summary>
     public const long AttachmentMaxBytes = 50L * 1024 * 1024;
+
+    /// <summary>
+    /// Bounded wait (seconds) for an in-flight IMAP operation to finish during
+    /// logout before the session is torn down anyway (D-01 remediation).
+    /// </summary>
+    public const int LogoutGraceSeconds = 5;
+
+    /// <summary>
+    /// Bounded wait (seconds) for the graceful IMAP QUIT during logout/disposal
+    /// (F-4 fix). The whole user-visible logout is therefore bounded by
+    /// LogoutGraceSeconds + DisconnectGraceSeconds in the worst case.
+    /// </summary>
+    public const int DisconnectGraceSeconds = 2;
 }
