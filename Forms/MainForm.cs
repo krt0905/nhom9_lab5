@@ -21,6 +21,7 @@ public sealed class MainForm : Form
     private readonly Label _accountLabel = new();
     private readonly Label _statusLabel = new();
     private bool _loading;
+    private bool _opening;
     private bool _allLoaded;
     private int _skipNewest;
 
@@ -158,7 +159,10 @@ public sealed class MainForm : Form
         }
         catch (OperationCanceledException)
         {
-            _statusLabel.Text = "Refresh cancelled.";
+            // D-04: reachable since the D-01 fix - logout (or app shutdown)
+            // cancels in-flight IMAP work via the session shutdown token.
+            // The window is closing anyway; just avoid an error dialog.
+            _statusLabel.Text = "Operation cancelled.";
         }
         catch (Exception ex)
         {
@@ -174,6 +178,14 @@ public sealed class MainForm : Form
 
     private async Task OpenSelectedAsync()
     {
+        // D-02: only one reader-opening operation at a time. The ListView is
+        // not disabled by SetBusy, so a fast double-click could otherwise
+        // start two fetches and stack two reader dialogs.
+        if (_opening)
+        {
+            return;
+        }
+
         if (_listView.SelectedItems.Count == 0)
         {
             return;
@@ -184,6 +196,7 @@ public sealed class MainForm : Form
             return;
         }
 
+        _opening = true;
         SetBusy(true);
         try
         {
@@ -217,6 +230,7 @@ public sealed class MainForm : Form
         }
         finally
         {
+            _opening = false;
             SetBusy(false);
         }
     }
