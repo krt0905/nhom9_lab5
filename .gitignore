@@ -10,3 +10,7 @@ obj/
 
 # Local package feed (recreated by get-mailkit-offline.ps1)
 local-packages/
+
+# Agent report file
+*.md
+
