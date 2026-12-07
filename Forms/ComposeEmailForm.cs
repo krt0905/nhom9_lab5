@@ -360,9 +360,14 @@ public sealed class ComposeEmailForm : Form
         {
             ShowError("Sending timed out. Please try again.");
         }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException)
         {
-            ShowError(ex.Message);
+            // D-05: do not surface raw internal exception text; the only
+            // InvalidOperationException this form throws itself carries an
+            // attachment name, which the attachment re-validation above
+            // already reports. Keep details in the debug output.
+            ShowError("Sending failed. Please check the recipients and attachments, then try again.");
+            System.Diagnostics.Debug.WriteLine("Send failed with InvalidOperationException.");
         }
         catch (Exception ex)
         {
@@ -432,7 +437,24 @@ public sealed class ComposeEmailForm : Form
 
         foreach (string part in input.Split(',', ';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            if (MailboxAddress.TryParse(part, out MailboxAddress? address))
+            // D-06: MailboxAddress.TryParse can throw FormatException for some
+            // malformed inputs (e.g. unbalanced quotes/comments). Treat any
+            // parse failure as an invalid address, never let it escape.
+            MailboxAddress? address = null;
+            try
+            {
+                MailboxAddress.TryParse(part, out address);
+            }
+            catch (FormatException)
+            {
+                address = null;
+            }
+            catch (ArgumentException)
+            {
+                address = null;
+            }
+
+            if (address is not null)
             {
                 recipients.Add(address);
             }
