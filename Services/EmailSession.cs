@@ -56,6 +56,10 @@ public sealed class EmailSession : IAsyncDisposable
     /// <summary>
     /// Ends the session: disconnects IMAP (best effort - a broken network must
     /// not prevent logout) and clears the stored password.
+    ///
+    /// D-01: <see cref="ImapService.DisconnectAsync"/> now uses a bounded wait
+    /// and cancels in-flight work, so this method cannot hang the caller on a
+    /// stalled socket. Credentials are cleared even if the disconnect fails.
     /// </summary>
     public async Task LogoutAsync()
     {
