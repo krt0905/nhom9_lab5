@@ -128,6 +128,7 @@ public sealed class MainForm : Form
                 _skipNewest = 0;
                 _allLoaded = false;
                 _listView.Items.Clear();
+                _loadMoreButton.Text = "Load more";
             }
 
             IReadOnlyList<EmailSummary> page = await _session.Imap
@@ -150,11 +151,13 @@ public sealed class MainForm : Form
                 // TEST-08: empty inbox is a normal state, not an error.
                 _statusLabel.Text = "Your inbox is empty.";
             }
+            else if (_allLoaded)
+            {
+                _statusLabel.Text = $"{_listView.Items.Count} message(s) - all mail loaded";
+            }
             else
             {
-                _statusLabel.Text = _allLoaded
-                    ? $"{_listView.Items.Count} message(s)"
-                    : $"Loaded {_listView.Items.Count} message(s) - use 'Load more' to see older mail";
+                _statusLabel.Text = $"Loaded {_listView.Items.Count} message(s) - use 'Load more' to see older mail";
             }
         }
         catch (OperationCanceledException)
@@ -267,6 +270,7 @@ public sealed class MainForm : Form
         _composeButton.Enabled = !busy;
         _refreshButton.Enabled = !busy;
         _loadMoreButton.Enabled = !busy && !_allLoaded;
+        _loadMoreButton.Text = _allLoaded ? "All loaded" : "Load more";
         _logoutButton.Enabled = !busy;
         UseWaitCursor = busy;
     }
