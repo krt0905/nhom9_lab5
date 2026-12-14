@@ -83,9 +83,18 @@ public sealed class MainForm : Form
         };
         buttons.Controls.AddRange(new Control[] { _composeButton, _refreshButton, _loadMoreButton });
 
-        toolbar.Controls.Add(buttons);
-        toolbar.Controls.Add(_logoutButton);
-        toolbar.Controls.Add(_accountLabel);
+        var rightButtons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Right,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            AutoSize = true,
+        };
+        rightButtons.Controls.Add(_accountLabel);
+        rightButtons.Controls.Add(_logoutButton);
+
+        toolbar.Controls.Add(buttons);      // Dock = Fill, chiếm phần còn lại
+        toolbar.Controls.Add(rightButtons); // Dock = Right, được layout trước
         Controls.Add(toolbar);
     }
 
