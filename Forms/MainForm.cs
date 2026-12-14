@@ -109,6 +109,7 @@ public sealed class MainForm : Form
         _listView.Columns.Add("Subject", 460);
         _listView.Columns.Add("Received", 150);
         _listView.Columns.Add("Status", 90);
+        Controls.Add(_listView);
     }
 
     private void BuildStatusBar()
